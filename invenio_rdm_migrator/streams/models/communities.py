@@ -5,6 +5,7 @@
 
 from dataclasses import InitVar
 from datetime import datetime
+from typing import Optional
 from uuid import UUID
 
 from sqlalchemy.orm import Mapped, mapped_column
@@ -34,7 +35,9 @@ class RDMParentCommunityMetadata(Model):
 
     community_id: Mapped[UUID] = mapped_column(primary_key=True)
     record_id: Mapped[UUID] = mapped_column(primary_key=True)
-    request_id: Mapped[UUID]
+    # records migrated from the legacy system were included directly, without
+    # an inclusion request, so this is legitimately NULL
+    request_id: Mapped[Optional[UUID]] = mapped_column(nullable=True, default=None)
 
 
 class CommunityMember(Model):

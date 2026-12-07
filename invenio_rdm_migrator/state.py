@@ -80,7 +80,7 @@ class StateDB:
             disk_file = self.db_dir / filename
 
         self.logger.info(f"Dumping state to {disk_file}.")
-        backup_file = Path(self.db_filepath.name + ".backup")
+        backup_file = self.db_filepath.with_name(self.db_filepath.name + ".backup")
         if self.db_filepath.exists():
             self.db_filepath.rename(backup_file)
 

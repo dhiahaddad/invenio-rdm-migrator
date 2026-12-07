@@ -3,9 +3,19 @@
 
 """Invenio RDM migration record stream."""
 
+from .load import (
+    RDMDeletedRecordCopyLoad,
+    RDMDraftCopyLoad,
+    RDMRecordCopyLoad,
+    RDMVersionStateCopyLoad,
+)
 from .transform import RDMRecordEntry, RDMRecordTransform
 
 __all__ = (
+    "RDMDeletedRecordCopyLoad",
+    "RDMDraftCopyLoad",
+    "RDMRecordCopyLoad",
     "RDMRecordEntry",
     "RDMRecordTransform",
+    "RDMVersionStateCopyLoad",
 )

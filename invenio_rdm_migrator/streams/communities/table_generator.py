@@ -35,12 +35,15 @@ class CommunityTableGenerator(TableGenerator):
         """Constructor."""
         super().__init__(
             tables=[
+                # COPY runs in this order. The community row references its
+                # bucket and the community file references both the community
+                # and the file object, so the file rows must come first.
+                FilesBucket,
+                FilesObjectVersion,
                 Community,
                 CommunityMember,
                 FeaturedCommunity,
                 OAISet,
-                FilesBucket,
-                FilesObjectVersion,
                 CommunityFile,
             ],
             pks=[

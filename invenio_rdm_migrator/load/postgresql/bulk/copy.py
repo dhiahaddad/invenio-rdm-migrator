@@ -114,7 +114,10 @@ class PostgreSQLCopyLoad(Load, AlterSequencesMixin):
                     with contextlib.ExitStack() as stack:
                         cur = stack.enter_context(conn.cursor())
                         copy = stack.enter_context(
-                            cur.copy(f"COPY {name} ({cols}) FROM STDIN (FORMAT csv)")
+                            cur.copy(
+                                f"COPY {name} ({cols}) "
+                                "FROM STDIN (FORMAT csv, NULL '\\N')"
+                            )
                         )
                         fp = stack.enter_context(open(fpath, "r"))
 
@@ -137,7 +140,11 @@ class PostgreSQLCopyLoad(Load, AlterSequencesMixin):
                             copy.write(block)
                 else:
                     logger.warning(f"{name}: no data to load.")
-                conn.commit()
+
+            # Commit once per stream so a failing table rolls back the tables
+            # already copied in this stream. The connection context would also
+            # roll back, but committing inside the loop defeats it.
+            conn.commit()
 
     def _post_load(self):
         """Post load processing."""

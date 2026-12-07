@@ -12,12 +12,26 @@ import orjson
 
 from ...generators import PostgreSQLGenerator
 
+NULL_SENTINEL = "\\N"
+
 
 def as_csv_row(dc):
-    """Serialize a dataclass instance as a CSV-writable row."""
+    """Serialize a dataclass instance as a CSV-writable row.
+
+    ``None`` is written as an explicit sentinel so that it stays distinct from
+    the empty string. Both serialize to an unquoted empty CSV field, which
+    ``COPY ... CSV`` reads as NULL -- silently turning a stored ``''`` into
+    NULL. ``copy.py`` passes ``NULL '\\N'`` so the sentinel round-trips.
+
+    A stored value that is literally ``\\N`` would be indistinguishable from
+    NULL, so the sentinel must not collide with real data.
+    """
     row = []
     for f in fields(dc):
         val = getattr(dc, f.name)
+        if val is None:
+            row.append(NULL_SENTINEL)
+            continue
         if val:
             if issubclass(f.type, (dict,)):
                 val = orjson.dumps(val).decode("utf-8")

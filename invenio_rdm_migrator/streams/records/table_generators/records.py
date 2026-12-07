@@ -58,6 +58,7 @@ class RDMRecordTableGenerator(TableGenerator, CommunitiesReferencesMixin):
         """Generates rows for a record."""
         now = datetime.utcnow().isoformat()
         parent = data["parent"]
+        parent_json = parent.get("json", {})
         record = data.get("record")
 
         if not record:
@@ -74,7 +75,10 @@ class RDMRecordTableGenerator(TableGenerator, CommunitiesReferencesMixin):
                     "id": parent["id"],
                     "latest_index": record["index"],
                     "latest_id": record["id"],
-                    "communities": parent.get("communities", {}).get("ids", []),
+                    # communities live on the parent JSON document, not on the
+                    # parent entry itself; reading the entry yields [] for every
+                    # parent and leaves rdm_parents_community empty.
+                    "communities": parent_json.get("communities", {}).get("ids", []),
                 },
             )
             yield from generate_parent_rows(parent)
